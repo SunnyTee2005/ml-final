@@ -1,23 +1,17 @@
 # %%
-import sys, os
-from pathlib import Path
-
 import numpy as np
 import torch
 import torch.nn as nn
 
 main = lambda: None
 SEED = 42
-if "src" in os.getcwd():  # ran as notebook
-    p = str(Path().absolute().parents[1])
-    os.chdir(p)
-    sys.path.insert(0, p)
+
 
 # %%[markdown]
 # # Part A: CIFAR-10 Classification
 
 # %%[markdown]
-# ## **A1. Traditional models** (How well can traditional methods do?)
+# ## A1. Traditional models (How well can traditional methods do?)
 # 1. Data split (train / validation / held-out test; ratios are up to you; use stratified sampling and fix the seed) and pixel standardization. You may flatten the images into vectors, or apply PCA first to shorten training time.
 # 2. **Five required models**: Logistic Regression (multiclass), KNN, RBF-SVM, Random Forest, and one Boosting method (AdaBoost or Gradient Boosting).
 # 3. Tune hyperparameters with K-fold Cross Validation and Grid Search. Tune at least `C` and `gamma` for SVM and `k` for KNN.
@@ -43,7 +37,7 @@ del _i_t
 
 # 2. Five required models / 3. Tune hyperparameters
 from typing import TypedDict
-from sklearn.linear_model import LogisticRegressionCV as LogRegCV
+from sklearn.linear_model import LogisticRegression as LogReg
 from sklearn.neighbors import KNeighborsClassifier as KNN
 from sklearn.svm import SVC
 from sklearn.ensemble import (
@@ -52,6 +46,8 @@ from sklearn.ensemble import (
     VotingClassifier as VotingC,
     BaggingClassifier as BaggingC,
 )
+from sklearn.kernel_approximation import Nystroem
+from rocket2d import Rocket2D
 
 
 class Result(TypedDict):
@@ -64,8 +60,6 @@ class Result(TypedDict):
 # hyperparams:
 # knn - k
 # svm - C, gamma
-from sklearn.base import BaseEstimator, ClassifierMixin, clone
-from sklearn.kernel_approximation import RBFSampler
 
 
 def tf_flat():
@@ -79,37 +73,20 @@ def subsample_stratified(X, y, n: int, random_state=SEED):
     return X[idx], y[idx]
 
 
-class SubsampledFit(ClassifierMixin, BaseEstimator):
-    def __init__(self, estimator, n: int = 5000, random_state=SEED):
-        self.estimator, self.n, self.random_state = estimator, n, random_state
-
-    def fit(self, X, y):
-        self.estimator_ = clone(self.estimator).fit(*subsample_stratified(X, y, self.n, self.random_state))
-        self.classes_ = self.estimator_.classes_
-        return self
-
-    def predict(self, X):
-        return self.estimator_.predict(X)
-
-
 cv = StratifiedKFold(shuffle=True, random_state=SEED)
+svc_gammas = np.array([0.1, 1, 10]) / 128
 
 models = {
-    "logreg": make_pipeline(
+    "logreg": make_pipeline(Rocket2D(random_state=SEED), StandardScaler(), LogReg(C=0.1, tol=1e-3, max_iter=500, random_state=SEED)),
+    "knn": make_pipeline(tf_flat(), StandardScaler(), PCA(128), GridCV(KNN(), {"n_neighbors": [1, 3, 5, 7, 9]}, cv=cv)),
+    "svm": make_pipeline(
         tf_flat(),
-        # StandardScaler(),
-        RBFSampler(gamma=1 / 3072, n_components=512, random_state=SEED),
-        LogRegCV(scoring="neg_log_loss", l1_ratios=(0.0,), n_jobs=-1, random_state=SEED),
+        StandardScaler(),
+        PCA(128, whiten=True),
+        GridCV(SVC(cache_size=4000, random_state=SEED), {"C": [0.1, 1, 10], "gamma": svc_gammas}, cv=cv),
     ),
-    # "knn": make_pipeline(tf_flat(), StandardScaler(), PCA(64), GridCV(KNN(), {"n_neighbors": [1, 3, 5, 7, 9]}, cv=cv)),
-    # "svm": make_pipeline(
-    #     tf_flat(),
-    #     StandardScaler(),
-    #     PCA(128),
-    #     SubsampledFit(GridCV(SVC(cache_size=4000, random_state=SEED), {"C": np.logspace(-3, 3, 5), "gamma": np.logspace(-3, 3, 5)}, cv=cv)),
-    # ),
-    # "rf": make_pipeline(tf_flat(), RF(max_samples=0.7, n_jobs=-1, random_state=SEED)),
-    # "gbm": make_pipeline(tf_flat(), HGBC(max_iter=2000, max_features=0.7, max_depth=6, max_bins=63, random_state=SEED)),
+    "rf": make_pipeline(Rocket2D(random_state=SEED), RF(max_samples=0.5, n_jobs=-1, random_state=SEED)),
+    "gbm": make_pipeline(Rocket2D(random_state=SEED), HGBC(max_features=0.8, max_depth=6, max_bins=63, random_state=SEED)),
 }
 results: dict[str, Result] = {}
 
@@ -135,4 +112,7 @@ for model_name, model in models.items():
 # 4. Ensemble Experiment
 
 
-# %%
+# %%[markdown]
+# ## A2. Neural networks (How much better are neural networks than traditional methods?)
+# 1. **MLP** (a fully connected Neural Network: layers of neurons, with an input layer, hidden layers and an output layer): at least 2 hidden layers, with a Softmax output layer. Use "ReLU + Adam" as the baseline and run two comparisons, each changing only one condition: replace ReLU with Sigmoid, and replace Adam with SGD. Plot the training / validation curves of the comparisons and briefly describe the differences.
+# 2. **CNN**: design a network with Conv + ReLU + Pooling + Fully Connected + Softmax, with at least 2 convolutional layers. Plot the training / validation loss and accuracy curves.
