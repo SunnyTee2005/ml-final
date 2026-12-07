@@ -52,14 +52,14 @@ def predict_cifar_classical(data_dir, out_dir):
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     sys.path.insert(0, str(MODEL_DIR))
     ids, X = load_cifar(data_dir)
-    # Pipeline = Rocket2D -> StandardScaler -> LogisticRegression (see Part A, main.py)
-    model = joblib.load(MODEL_DIR / "cifar_classical.joblib")
+    # Pipeline = Rocket2D -> StandardScaler -> LogisticRegression, refit on all training images (see part_a.ipynb)
+    model = joblib.load(MODEL_DIR / "cifar_classical_full.joblib")
     preds = model.predict(X).astype(int)
     save_csv(ids, preds, Path(out_dir) / "pred_cifar_classical.csv")
 
 
 def build_cifar_cnn():
-    # Same architecture as `cnn` in main.py (Part A); the weights are loaded from models/cifar_cnn.pt
+    # Same architecture as `cnn` in part_a.ipynb; the weights are loaded from models/cifar_cnn_full.pt
     import torch.nn as nn
 
     def conv_bn_relu(c_in, c_out):
@@ -79,11 +79,11 @@ def predict_cifar_cnn(data_dir, out_dir):
     import torch
 
     ids, X = load_cifar(data_dir)
-    ckpt = torch.load(MODEL_DIR / "cifar_cnn.pt", map_location="cpu")   # runs on CPU; no GPU needed
+    ckpt = torch.load(MODEL_DIR / "cifar_cnn_full.pt", map_location="cpu")   # runs on CPU; no GPU needed
     net = build_cifar_cnn()
     net.load_state_dict(ckpt["state_dict"])
     net.eval()
-    # NHWC -> NCHW, then per-channel standardization with the training-split statistics in the checkpoint
+    # NHWC -> NCHW, then per-channel standardization with the training-data statistics stored in the checkpoint
     X_t = (torch.as_tensor(X).permute(0, 3, 1, 2).contiguous() - ckpt["ch_mean"]) / ckpt["ch_std"]
     preds = []
     with torch.no_grad():

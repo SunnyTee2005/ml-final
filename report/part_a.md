@@ -1,6 +1,6 @@
 # Part A: Image Classification on CIFAR-10
 
-All numbers come from one full run of `main.py` on 2026-12-07 (seed 42; log in [run_log.txt](run_log.txt)).
+All numbers come from one full run of [part_a.ipynb](../part_a.ipynb) on 2026-12-07 (seed 42).
 Hardware: NVIDIA GeForce GTX 1650 Ti (4 GB). The training times below are wall-clock times on this machine.
 
 ## 1. Data and methods (Part A)
@@ -55,13 +55,13 @@ The grid search runs on a stratified 2,000-image subsample, and the best setting
 
 **Validation results.**
 
-| Model | Val accuracy | Val macro-F1 | Train time (s) |
-|---|---:|---:|---:|
-| Logistic Regression (Rocket2D) | **0.644** | **0.642** | 25.8 |
-| KNN | 0.359 | 0.351 | 19.5 |
-| RBF-SVM | 0.476 | 0.476 | 32.0 |
-| Random Forest (Rocket2D) | 0.503 | 0.501 | 19.8 |
-| Gradient Boosting (Rocket2D) | 0.572 | 0.570 | 74.4 |
+| Model | Val accuracy | Train time (s) |
+|---|---:|---:|
+| Logistic Regression (Rocket2D) | **0.644** | 26.1 |
+| KNN | 0.358 | 16.2 |
+| RBF-SVM | 0.475 | 29.1 |
+| Random Forest (Rocket2D) | 0.503 | 26.4 |
+| Gradient Boosting (Rocket2D) | 0.572 | 70.3 |
 
 The three models on Rocket2D features beat the two that see raw pixels after PCA. Nearest-neighbour distances on raw
 pixels mostly reflect colour and background, not the object. The random convolutions give features that do not
@@ -102,16 +102,16 @@ Each comparison changes one condition from the ReLU + Adam baseline and keeps ev
 *Figure A2-1. MLP training (solid) and validation (dashed) loss and accuracy. Top row: ReLU vs Sigmoid, both with Adam.
 Bottom row: Adam vs SGD, both with ReLU.*
 
-| Variant | Best val acc (epoch) | Train acc @30 | Val acc @30 | Train-val gap @30 | Train time (s) |
-|---|---:|---:|---:|---:|---:|
-| ReLU + Adam (baseline) | 0.553 (19) | 0.870 | 0.548 | 0.322 | 32.2 |
-| Sigmoid + Adam | 0.557 (21) | 0.743 | 0.553 | 0.189 | 22.6 |
-| ReLU + SGD | 0.544 (28) | 0.613 | 0.540 | 0.074 | 19.0 |
+| Variant | Best val acc (epoch) | Train acc @30 | Val acc @30 | Train-val gap @30 |
+|---|---:|---:|---:|---:|
+| ReLU + Adam (baseline) | 0.553 (19) | 0.870 | 0.548 | 0.322 |
+| Sigmoid + Adam | 0.555 (23) | 0.745 | 0.554 | 0.191 |
+| ReLU + SGD | 0.544 (28) | 0.611 | 0.540 | 0.071 |
 
 * **ReLU vs Sigmoid.** ReLU fits the training set much faster: training accuracy reaches 0.87 against 0.74 for
   sigmoid. Sigmoid saturates and passes smaller gradients. ReLU's validation loss is lowest around epoch 7 and then
-  climbs to 1.88, a clear sign of overfitting. Sigmoid's validation loss bottoms out later (about 1.31 at epoch 15) and
-  rises only slowly. The best validation accuracies are about the same (0.553 vs 0.557). BatchNorm keeps the sigmoid
+  climbs to 1.89, a clear sign of overfitting. Sigmoid's validation loss bottoms out later (about 1.32 at epoch 15) and
+  rises only slowly. The best validation accuracies are about the same (0.553 vs 0.555). BatchNorm keeps the sigmoid
   inputs near the function's linear range, so it does not suffer from vanishing gradients here, and the slower fit
   acts like extra regularization.
 * **Adam vs SGD.** At the same learning rate, plain SGD learns much more slowly. Its validation loss is still falling
@@ -129,15 +129,15 @@ Bottom row: Adam vs SGD, both with ReLU.*
 | Conv layers | 6 |
 | Parameters | 2,197,706 |
 | Optimizer | AdamW, weight decay 5e-4, one-cycle learning-rate schedule with peak 3e-3 |
-| Epochs / batch | 30 / 128; the epoch with the best validation accuracy is kept (epoch 27) |
+| Epochs / batch | 30 / 128; the epoch with the best validation accuracy is kept |
 | Augmentation | random horizontal flip + random crop (4-pixel reflect padding), training batches only |
-| Train time | 381 s (peak GPU memory 2.3 GB) |
+| Train time | 387 s (peak GPU memory 2.3 GB) |
 
 ![CNN curves](figures/a2_cnn_curves.png)
 
 *Figure A2-2. CNN training (on augmented batches) and validation loss and accuracy.*
 
-The CNN reaches **0.914** validation accuracy. The validation curves are noisy during the first ~12 epochs, while the
+The CNN reaches **0.912** validation accuracy. The validation curves are noisy during the first ~15 epochs, while the
 one-cycle learning rate is near its peak. They smooth out and flatten as the learning rate is lowered. Training loss
 falls to about 0.08 while validation loss levels off at about 0.32. So there is some overfitting at the end (0.97 vs
 0.91 accuracy), but much less than for the MLP, thanks to augmentation, weight sharing, dropout and weight decay.
@@ -152,19 +152,19 @@ transform on the GPU. The MLP and CNN also run on the GPU.
 
 | Model | Val acc | **Test acc** | **Test macro-F1** | Train time (s) | Inference (s, 11,600 img) | Inference (ms / 1k img) |
 |---|---:|---:|---:|---:|---:|---:|
-| Logistic Regression (Rocket2D) | 0.644 | 0.643 | 0.642 | 25.8 | 2.73 | 236 |
-| KNN (PCA 128, k = 9) | 0.359 | 0.354 | 0.344 | 19.5 | 1.31 | 113 |
-| RBF-SVM (PCA 128) | 0.476 | 0.476 | 0.475 | 32.0 | 20.96 | 1,807 |
-| Random Forest (Rocket2D) | 0.503 | 0.501 | 0.498 | 19.8 | 3.01 | 260 |
-| Gradient Boosting (Rocket2D) | 0.572 | 0.579 | 0.578 | 74.4 | 3.53 | 304 |
-| Soft Voting (LR + RF + GB) | 0.643 | 0.639 | 0.637 | 105.8 | 3.72 | 320 |
-| MLP (ReLU + Adam) | 0.553 | 0.543 | 0.543 | 32.2 | 0.13 | 11 |
-| **CNN** | **0.914** | **0.914** | **0.914** | 380.9 | 1.28 | 110 |
+| Logistic Regression (Rocket2D) | 0.644 | 0.643 | 0.642 | 26.1 | 2.69 | 232 |
+| KNN (PCA 128, k = 9) | 0.358 | 0.354 | 0.344 | 16.2 | 1.09 | 94 |
+| RBF-SVM (PCA 128) | 0.475 | 0.476 | 0.476 | 29.1 | 20.50 | 1,768 |
+| Random Forest (Rocket2D) | 0.503 | 0.501 | 0.498 | 26.4 | 3.27 | 282 |
+| Gradient Boosting (Rocket2D) | 0.572 | 0.579 | 0.577 | 70.3 | 3.88 | 335 |
+| Soft Voting (LR + RF + GB) | 0.643 | 0.639 | 0.637 | 98.9 | 4.15 | 357 |
+| MLP (ReLU + Adam) | 0.553 | 0.543 | 0.543 | 24.7 | 0.22 | 19 |
+| **CNN** | **0.912** | **0.912** | **0.912** | 386.5 | 1.39 | 120 |
 
-* The **CNN is the best model by a wide margin**: 0.914 test accuracy, 27 points above the best traditional model,
+* The **CNN is the best model by a wide margin**: 0.912 test accuracy, 27 points above the best traditional model,
   Logistic Regression on Rocket2D (0.643).
 * Validation and test accuracy agree within 0.01 for every model.
-* The CNN takes the longest to train (381 s, against 20 to 106 s for the others). At inference it is fast (0.11 ms per
+* The CNN takes the longest to train (387 s, against 16 to 99 s for the others). At inference it is fast (0.12 ms per
   image), and the RBF-SVM is by far the slowest (1.8 ms per image), because it compares each image with all of its
   support vectors.
 
@@ -177,18 +177,18 @@ recall of each class.*
 
 | True → predicted | Share of true class |
 |---|---:|
-| cat → dog | 9.2% |
-| dog → cat | 8.8% |
-| bird → airplane | 3.0% |
-| cat → bird | 2.9% |
-| deer → cat | 2.6% |
-| bird → frog | 2.3% |
-| bird → dog | 2.2% |
-| automobile → truck | 2.2% |
+| cat → dog | 9.1% |
+| dog → cat | 8.2% |
+| bird → airplane | 3.5% |
+| bird → cat | 2.8% |
+| frog → cat | 2.5% |
+| cat → bird | 2.4% |
+| automobile → truck | 2.3% |
+| deer → cat | 2.2% |
 
 **Cat ↔ dog** is by far the most confused pair, and cat (0.82) and dog (0.85) have the lowest recall of all classes.
 Most of the other errors are between animals, or between a bird and an airplane against the sky. The vehicle classes
-(automobile 0.96, ship 0.95, truck 0.95) are rarely confused; their main error is automobile ↔ truck.
+(automobile 0.96, truck 0.95, ship 0.95) are rarely confused; their main error is automobile → truck.
 
 #### Cat vs dog: binary classification
 
@@ -205,9 +205,9 @@ with dog as the positive class.
 | CNN | 0.897 | 0.968 | 0.964 |
 | Logistic Regression (Rocket2D) | 0.711 | 0.768 | 0.784 |
 
-The CNN keeps precision near 1.0 up to about 60% recall and only drops sharply above 90% recall. Logistic Regression's
+The CNN keeps precision near 1.0 up to about 50% recall and only drops sharply above 90% recall. Logistic Regression's
 precision falls steadily from the start, so its random-kernel features barely separate the two classes. Even within
-the 10-class task, 51.9% of the CNN's misclassified cats are predicted as dog, and 58.6% of its misclassified dogs as
+the 10-class task, 52.2% of the CNN's misclassified cats are predicted as dog, and 54.3% of its misclassified dogs as
 cat.
 
 ![Most confident cat/dog mistakes](figures/a3_cat_dog_mistakes.png)
@@ -223,9 +223,9 @@ cat.
 2. **The distinguishing details are tiny.** What separates the two (ear shape, muzzle length, eye shape, whiskers)
    covers only a few pixels at this resolution. Downsampling blurs it, and a crop or pose easily hides it.
 3. **Breeds that look like the other class.** Many of the confident mistakes in Figure A3-3 are small dogs with pointed
-   ears and short faces (chihuahua- or pomeranian-like) predicted as cat, and fluffy white cats or cats with an open
-   mouth predicted as dog. The others are dark, low-contrast animals, faces cut off at the image border, and unusual
-   poses (lying on the back, seen from behind). In all of these, the few pixels that would decide the class are
+   ears and short faces (chihuahua- or pomeranian-like) predicted as cat, and pale, fluffy cats or cats standing on grass
+   predicted as dog. The others are dark, low-contrast animals, faces cut off at the image border, and unusual
+   poses (lying down, upside down). In all of these, the few pixels that would decide the class are
    missing or point the wrong way.
 
 ### A4. Clustering (unsupervised)
@@ -282,12 +282,13 @@ coloured by K-Means cluster.*
 
 ## Appendix: final Part A models
 
-These are the two Part A models saved for `predict.py` and the hidden-set benchmark.
+These are the two Part A models for `predict.py` and the hidden-set benchmark.
 
 | | CIFAR-10 traditional model | CIFAR-10 CNN |
 |---|---|---|
-| File | `models/cifar_classical.joblib` | `models/cifar_cnn.pt` |
+| File (trained on the 34,800-image train split) | `models/cifar_classical.joblib` | `models/cifar_cnn.pt` |
+| File (refit on all 58,000 images) | `models/cifar_classical_full.joblib` | `models/cifar_cnn_full.pt` (last epoch's weights) |
 | Model | `Pipeline(Rocket2D → StandardScaler → LogisticRegression)` | 6-conv VGG-style CNN (see A2) |
-| Hyperparameters | Rocket2D: 1,002 features, 334 kernels, dilations (1, 2, 4), seed 42. LogisticRegression: C = 0.1, solver lbfgs (multinomial), tol 1e-3, max_iter 500, seed 42 | AdamW, max learning rate 3e-3, one-cycle schedule, weight decay 5e-4, dropout 0.3, 30 epochs (best = epoch 27), batch 128, flip + crop augmentation |
-| Input | raw images / 255, NHWC; unpickling needs `rocket2d.py` importable | images / 255 → NCHW → (x − ch_mean) / ch_std; `ch_mean` and `ch_std` (training split) are stored in the checkpoint; `predict.py` must rebuild the same `nn.Sequential` before loading `state_dict` |
-| Validation / test accuracy | 0.644 / 0.643 | 0.914 / 0.914 |
+| Hyperparameters | Rocket2D: 1,002 features, 334 kernels, dilations (1, 2, 4), seed 42. LogisticRegression: C = 0.1, solver lbfgs (multinomial), tol 1e-3, max_iter 500, seed 42 | AdamW, max learning rate 3e-3, one-cycle schedule, weight decay 5e-4, dropout 0.3, 30 epochs, batch 128, flip + crop augmentation |
+| Input | raw images / 255, NHWC; unpickling needs `rocket2d.py` importable | images / 255 → NCHW → (x − ch_mean) / ch_std; `ch_mean` and `ch_std` are stored in the checkpoint (computed on the data the model was trained on); `predict.py` must rebuild the same `nn.Sequential` before loading `state_dict` |
+| Validation / test accuracy (train-split model) | 0.644 / 0.643 | 0.912 / 0.912 |
