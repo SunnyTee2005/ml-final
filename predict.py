@@ -47,7 +47,10 @@ def load_cifar(data_dir):
 
 def predict_cifar_classical(data_dir, out_dir):
     import sys
-    sys.path.insert(0, str(Path(__file__).resolve().parent))   # rocket2d.py must be importable to unpickle
+    # rocket2d.py must be importable to unpickle the model; a copy is kept in models/ so that
+    # a folder holding only predict.py, models/ and requirements.txt is enough
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    sys.path.insert(0, str(MODEL_DIR))
     ids, X = load_cifar(data_dir)
     # Pipeline = Rocket2D -> StandardScaler -> LogisticRegression (see Part A, main.py)
     model = joblib.load(MODEL_DIR / "cifar_classical.joblib")

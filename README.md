@@ -16,11 +16,11 @@ Parts B and C were produced with substantial help from Claude Code (Anthropic, m
 | Path | Content |
 | --- | --- |
 | `main.py` | Part A (A1–A4): traditional models, MLP, CNN, evaluation, clustering. Plain Python with `# %%` cells (runs as a script, or cell by cell in VS Code / Jupyter) |
-| `rocket2d.py` | Rocket2D feature transform used by Part A; also needed by `predict.py` to load the Part A traditional model |
+| `rocket2d.py` | Rocket2D feature transform used by Part A. A copy is kept in `models/`, because loading the Part A traditional model needs it |
 | `part_b_housing.ipynb` | Part B: six regression models on California Housing |
 | `part_c_climate.ipynb` | Part C: Linear Regression, Simple RNN, LSTM and GRU on Jena Climate |
 | `predict.py` | Runs the four final models on the hidden test set |
-| `models/` | The four final models and their preprocessing (see below) |
+| `models/` | The four final models, their preprocessing, and `rocket2d.py` (see below) |
 | `requirements.txt` | Package versions (Python 3.13) |
 | `pyproject.toml`, `uv.lock`, `.python-version` | uv project files of the development environment (Part A); `requirements.txt` is the CPU-only list for running `predict.py` |
 | `selfcheck_data/` | 200-sample slices of our held-out test sets in the hidden-set format (`id`, `X`), plus their labels (`*_y_for_check.npy`) |
@@ -76,7 +76,7 @@ python predict.py --data-dir selfcheck_data --out-dir selfcheck_out
 ```
 
 This was tested in a fresh environment built from `requirements.txt`, in a folder that contained only `predict.py`,
-`rocket2d.py`, `models/`, `requirements.txt` and the data files.
+`models/`, `requirements.txt` and the data files, as the instructions require.
 
 ## Final models
 
