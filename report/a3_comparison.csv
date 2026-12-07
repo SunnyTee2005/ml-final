@@ -1,0 +1,9 @@
+model,val accuracy,test accuracy,test macro-F1,train time (s),inference time (s),inference (ms / 1k img)
+Logistic Regression (Rocket2D),0.644,0.6433,0.6419,25.785,2.7341,235.6946
+KNN,0.359,0.3537,0.3436,19.536,1.3081,112.7659
+RBF-SVM,0.476,0.4755,0.475,31.985,20.9612,1807.0013
+Random Forest (Rocket2D),0.503,0.5009,0.498,19.806,3.0141,259.8363
+Gradient Boosting (Rocket2D),0.572,0.5791,0.5775,74.361,3.5254,303.9098
+Soft Voting (LR + RF + GB),0.643,0.6391,0.6369,105.845,3.7153,320.282
+MLP (ReLU + Adam),0.553,0.5434,0.5427,32.211,0.13,11.2111
+CNN,0.914,0.9136,0.9136,380.975,1.2803,110.3722
