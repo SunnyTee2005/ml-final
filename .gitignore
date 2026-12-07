@@ -11,3 +11,8 @@ wheels/
 .venv
 
 *.npz
+
+# Files the submission needs despite the rules above
+!report/*.pdf
+!models/*.npz
+!selfcheck_data/*.npz
