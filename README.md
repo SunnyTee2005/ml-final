@@ -7,6 +7,10 @@
 
 The report is [`report/ML_final_report.pdf`](report/ML_final_report.pdf).
 
+## AI assistance
+
+Parts B and C were produced with substantial help from Claude Code (Anthropic, model Claude Opus 5.5), used by 鄭仲軒. Claude Code wrote most of the code in `part_b_housing.ipynb` and `part_c_climate.ipynb`, ran the experiments and drafted most of the report text. It also wrote `predict.py`, `requirements.txt` and this README. Part A (`main.py`, `rocket2d.py`) is by 莊明達. See the AI assistance statement in the report.
+
 ## Files
 
 | Path | Content |
