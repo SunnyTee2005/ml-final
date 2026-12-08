@@ -9,7 +9,7 @@ The report is [`report/ML_final_report.pdf`](report/ML_final_report.pdf).
 
 ## AI assistance
 
-Parts B and C were produced with substantial help from Claude Code (Anthropic, model Claude Opus 5.5), used by 鄭仲軒. Claude Code wrote most of the code in `part_b_housing.ipynb` and `part_c_climate.ipynb`, ran the experiments and drafted most of the report text. It also wrote `predict.py`, `requirements.txt` and this README. Part A (`part_a.ipynb`, `rocket2d.py`) is by 莊明達. See the AI assistance statement in the report.
+We used Claude Code (Anthropic) to help with the code and the writing of the report.
 
 ## Files
 
@@ -20,10 +20,10 @@ Parts B and C were produced with substantial help from Claude Code (Anthropic, m
 | `part_b_housing.ipynb` | Part B: six regression models on California Housing |
 | `part_c_climate.ipynb` | Part C: Linear Regression, Simple RNN, LSTM and GRU on Jena Climate |
 | `predict.py` | Runs the four final models on the hidden test set |
-| `models/` | The four final models, their preprocessing, and `rocket2d.py` (see below) |
+| `models/` | The four final models, their preprocessing, `rocket2d.py`, and the two Part A models trained on the train split only (see below) |
 | `requirements.txt` | Package versions (Python 3.13) |
 | `pyproject.toml`, `uv.lock`, `.python-version` | uv project files of the development environment (Part A); `requirements.txt` is the CPU-only list for running `predict.py` |
-| `selfcheck_data/` | 200-sample slices of our held-out test sets in the hidden-set format (`id`, `X`), plus their labels (`*_y_for_check.npy`) |
+| `selfcheck_data/` | 200-sample slices of our held-out test sets in the hidden-set format (`id`, `X`), plus their labels (`*_y_for_check.npy`). The final CIFAR-10 models were refit on all images, including these 200, so their accuracy on this slice overstates their accuracy on new images |
 | `figures/` | Figures of Parts B and C (written by the notebooks) |
 | `report/` | The PDF report; Part A figures and comparison table (written by `part_a.ipynb`) |
 | `results/` | Saved Part C hyperparameter-search results, so the notebook can be re-run without repeating the search |
